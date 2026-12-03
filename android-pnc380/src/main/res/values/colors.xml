@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="probe_bg">#07111F</color>
+    <color name="probe_surface">#0D1B2D</color>
+    <color name="probe_cyan">#38BDF8</color>
+</resources>

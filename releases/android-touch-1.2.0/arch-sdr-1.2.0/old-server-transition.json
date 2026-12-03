@@ -1,0 +1,8 @@
+{
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "apkUrl": "https://hljrsa.cn:50113/releases/apps/arch-sdr/1.2.0/ARCH-SDR-1.2.0.apk",
+  "sha256": "f000b8bfc3ebe23730936fd2cafdcce0663cfa42ee47198faf2d505732ef5c73",
+  "size": 99633,
+  "notes": "将 ARCH-SDR 升级到 95 主更新服务器。安装 1.2.0 后，后续版本将只从 95 的 HTTPS OTA 检查更新。"
+}

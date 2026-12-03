@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ARCH-SDR</string>
+    <string name="loading">正在连接 ARCH-SDR…</string>
+    <string name="error_title">无法连接 OpenWebRX+</string>
+    <string name="retry">重新连接</string>
+    <string name="open_browser">用浏览器打开</string>
+</resources>
