@@ -1,0 +1,2 @@
+ARCH-SDR-Satellite-1.2.2-cn.7.apk  cdbc1cae78e5532f40f3cfad78ea7c43a866cf3f3b5d87470ced55f8f53ffbd5
+ARCH-SDR-Satellite-1.2.2-cn.7-source.tar.gz  d1c5c1ee4438c86f4eb8ffffc8e5692e9c9bc328211b16e2da5bd0bcffc335b0

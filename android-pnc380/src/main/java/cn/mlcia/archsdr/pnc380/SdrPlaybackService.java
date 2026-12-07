@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
@@ -40,6 +41,10 @@ public final class SdrPlaybackService extends Service {
     private static final int PREBUFFER_BYTES = 4800; // 200 ms; equal to the gateway preroll.
     private static final int STREAM_READ_BYTES = 4096;
     private static final double BASE_OUTPUT_GAIN = 0.125;
+    private static final String PREF_NAME = "arch_sdr_pnc";
+    private static final String PREF_STREAM_URL = "playback_stream_url";
+    private static final String PREF_STREAM_TITLE = "playback_stream_title";
+    private static final String PREF_STREAM_SUBTITLE = "playback_stream_subtitle";
 
     static float listeningGain(Context context) {
         int gainDb = context.getSharedPreferences("arch_sdr_pnc", Context.MODE_PRIVATE)
@@ -105,22 +110,44 @@ public final class SdrPlaybackService extends Service {
                     }
                 });
         focusListener = change -> {
-            if (change == AudioManager.AUDIOFOCUS_LOSS) shutdownPlayback();
+            // Keep the SDR stream alive when another app briefly takes audio focus.
+            // The user's explicit Exit action is the only path that stops playback.
         };
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent == null ? null : intent.getAction();
-        if (action == null) {
-            stopSelf();
-            return START_NOT_STICKY;
-        }
         if (ACTION_STOP.equals(action)) {
             shutdownPlayback();
             return START_NOT_STICKY;
         }
+        if (intent != null) {
+            startForeground(NOTIFICATION_ID, buildNotification());
+            return START_STICKY;
+        }
+
+        // Android recreated the service after a process kill. Restore the last
+        // user-selected stream so playback resumes without opening the UI.
+        restorePersistedSession();
+        if (streamUrl == null || streamUrl.isEmpty()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         startForeground(NOTIFICATION_ID, buildNotification());
-        return START_NOT_STICKY;
+        if (!running || streamThread == null || !streamThread.isAlive()) {
+            startStreaming();
+        }
+        return START_STICKY;
+    }
+
+    @Override public void onTaskRemoved(Intent rootIntent) {
+        // Swiping the task away must not stop audio. Explicit Exit clears the
+        // persisted session before stopping the service.
+        persistSession();
+        if (streamUrl != null && !streamUrl.isEmpty()) {
+            startForeground(NOTIFICATION_ID, buildNotification());
+        }
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override public IBinder onBind(Intent intent) {
@@ -138,6 +165,30 @@ public final class SdrPlaybackService extends Service {
 
     public void setGainDb(int db) {
         gainDb = Math.max(-30, Math.min(30, db));
+    }
+
+    private void persistSession() {
+        if (streamUrl == null || streamUrl.isEmpty()) return;
+        getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit()
+                .putString(PREF_STREAM_URL, streamUrl)
+                .putString(PREF_STREAM_TITLE, title)
+                .putString(PREF_STREAM_SUBTITLE, subtitle)
+                .apply();
+    }
+
+    private void restorePersistedSession() {
+        SharedPreferences prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        streamUrl = prefs.getString(PREF_STREAM_URL, "");
+        title = prefs.getString(PREF_STREAM_TITLE, "ARCH-SDR");
+        subtitle = prefs.getString(PREF_STREAM_SUBTITLE, "OpenWebRX+");
+    }
+
+    private void clearPersistedSession() {
+        getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit()
+                .remove(PREF_STREAM_URL)
+                .remove(PREF_STREAM_TITLE)
+                .remove(PREF_STREAM_SUBTITLE)
+                .apply();
     }
 
     public boolean isPlaying() {
@@ -166,6 +217,7 @@ public final class SdrPlaybackService extends Service {
     public void updateNowPlaying(String newTitle, String newSubtitle) {
         title = newTitle == null ? "ARCH-SDR" : newTitle;
         subtitle = newSubtitle == null ? "OpenWebRX+" : newSubtitle;
+        persistSession();
         NotificationManager manager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) manager.notify(NOTIFICATION_ID, buildNotification());
     }
@@ -187,6 +239,7 @@ public final class SdrPlaybackService extends Service {
         streamUrl = url;
         title = newTitle == null ? "ARCH-SDR" : newTitle;
         subtitle = newSubtitle == null ? "OpenWebRX+" : newSubtitle;
+        persistSession();
         startForeground(NOTIFICATION_ID, buildNotification());
         if (running && streamThread != null && streamThread.isAlive()) {
             state(isPlaying() ? "播放中" : "正在连接音频", isPlaying());
@@ -409,6 +462,7 @@ public final class SdrPlaybackService extends Service {
     }
 
     public synchronized void shutdownPlayback() {
+        clearPersistedSession();
         if (recorder != null) recorder.setEnabled(false);
         stopWorkerOnly();
         clearTerminalAudio();

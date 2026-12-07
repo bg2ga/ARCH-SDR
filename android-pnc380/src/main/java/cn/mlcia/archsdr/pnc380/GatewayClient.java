@@ -271,7 +271,7 @@ public final class GatewayClient {
         c.setUseCaches(false);
         c.setRequestProperty("Connection", "keep-alive");
         c.setRequestProperty("Accept-Encoding", "identity");
-        c.setRequestProperty("User-Agent", "ARCH-SDR/0.8.0");
+        c.setRequestProperty("User-Agent", "ARCH-SDR/0.8.3");
         String auth = authHeader;
         if (auth != null && !auth.isEmpty()) c.setRequestProperty("Authorization", auth);
         return c;

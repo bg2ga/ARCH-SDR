@@ -21,6 +21,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
+import android.os.SystemClock;
 import android.text.InputType;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
@@ -55,6 +56,7 @@ import java.io.DataInputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -69,6 +71,10 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
     private static final int FOCUS = Color.rgb(255, 133, 20);
     private static final int GREEN = Color.rgb(15, 145, 85);
     private static final int BORDER = Color.rgb(198, 215, 228);
+    private static final long SCAN_PROBE_MS = 180L;
+    private static final long SCAN_STEP_GAP_MS = 50L;
+    private static final long SCAN_LOST_WAIT_MS = 3000L;
+    private static final long SCAN_MONITOR_INTERVAL_MS = 250L;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -76,6 +82,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
     private final ExecutorService presetWorker = Executors.newSingleThreadExecutor();
     private final ExecutorService spectrumWorker = Executors.newSingleThreadExecutor();
     private final List<Preset> presets = new ArrayList<>();
+    private final List<Preset> sourcePresets = new ArrayList<>();
     private final List<View> presetCards = new ArrayList<>();
     private final String[] categoryIds = {"shortwave", "broadcast", "air", "vhf", "uhf"};
     private final String[] categoryNames = {"短波", "收音", "航空", "VHF", "UHF"};
@@ -94,6 +101,8 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
     private TextView nrButton;
     private TextView recordButton;
     private TextView tuneButton;
+    private TextView channelButton;
+    private TextView scanButton;
     private TextView toneButton;
     private TextView dmrButton;
     private TextView spectrumButton;
@@ -146,18 +155,29 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
     private DeviceProfile profile;
     private boolean authScreen;
     private boolean exitRequested;
+    private boolean scanning;
+    private boolean scanMonitoring;
+    private boolean scanPlaybackStarted;
+    private int scanPosition = -1;
+    private int scanGeneration;
+    private long scanSignalLostAt;
+    private boolean currentPresetLocal;
+    private String scanProgressText = "";
     private SdrPlayer sdrPlayer;
     private EditText loginUser;
     private EditText loginPass;
     private TextView loginError;
     private Button loginButton;
+    private final ExecutorService scanWorker = Executors.newSingleThreadExecutor();
+    private final Runnable scanMonitorRunnable = () -> {
+        if (scanning && scanMonitoring) monitorScanSignal();
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         profile = DeviceProfile.detect(this);
         DeviceProfile.applyOrientation(this, profile);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 21) {
             getWindow().setStatusBarColor(Color.rgb(8, 24, 39));
             getWindow().setNavigationBarColor(Color.rgb(8, 24, 39));
@@ -366,17 +386,30 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
 
         tuneButton = functionButton("频率");
         tuneButton.setId(View.generateViewId());
-        tuneButton.setOnClickListener(v -> showManualTuneDialog());
+        tuneButton.setOnClickListener(v -> {
+            stopScan(null);
+            showManualTuneDialog();
+        });
         bottom.addView(tuneButton, weightedButtonParams());
+
+        channelButton = functionButton("频道");
+        channelButton.setId(View.generateViewId());
+        channelButton.setOnClickListener(v -> showChannelManagerDialog());
+        bottom.addView(channelButton, weightedButtonParams());
+
+        scanButton = functionButton("扫描");
+        scanButton.setId(View.generateViewId());
+        scanButton.setOnClickListener(v -> toggleScan());
+        bottom.addView(scanButton, weightedButtonParams());
 
         toneButton = functionButton("哑音");
         toneButton.setId(View.generateViewId());
-        toneButton.setOnClickListener(v -> showToneDialog());
+        toneButton.setOnClickListener(v -> { stopScan(null); showToneDialog(); });
         bottom.addView(toneButton, weightedButtonParams());
 
         dmrButton = functionButton("DMR");
         dmrButton.setId(View.generateViewId());
-        dmrButton.setOnClickListener(v -> showDmrDialog());
+        dmrButton.setOnClickListener(v -> { stopScan(null); showDmrDialog(); });
         bottom.addView(dmrButton, weightedButtonParams(1.18f));
 
         spectrumButton = functionButton("频谱");
@@ -386,10 +419,11 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
 
         exitButton = functionButton("退出");
         exitButton.setId(View.generateViewId());
-        exitButton.setOnClickListener(v -> confirmExit());
+        exitButton.setOnClickListener(v -> { stopScan(null); confirmExit(); });
         bottom.addView(exitButton, weightedButtonParams());
 
         updateRecordButton();
+        updateScanButton();
         wireBottomNavigation();
         buildCategories();
         buildUhfSubBar();
@@ -480,6 +514,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
             chip.setClickable(true);
             chip.setBackground(categoryBackground(id.equals(category)));
             chip.setOnClickListener(v -> {
+                stopScan(null);
                 category = id;
                 buildCategories();
                 updateUhfSubBarVisibility();
@@ -511,6 +546,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
             chip.setClickable(true);
             chip.setBackground(categoryBackground(id.equals(uhfSubcategory)));
             chip.setOnClickListener(v -> {
+                stopScan(null);
                 uhfSubcategory = id;
                 buildUhfSubBar();
                 renderPresets(true);
@@ -617,7 +653,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
         }
         card.setContentDescription(preset.name + (description.isEmpty() ? "" : " " + description));
         card.setBackground(cardBackground(preset.id.equals(currentPresetId)));
-        card.setOnClickListener(v -> selectPreset(preset));
+        card.setOnClickListener(v -> { stopScan(null); selectPreset(preset); });
 
         boolean touch = profile != null && profile.isTouchOptimized();
         TextView name;
@@ -727,6 +763,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
             if ("uhf".equals(category) && !uhfSubcategory.equals(p.subcategory)) continue;
             out.add(p);
         }
+        out.sort(Comparator.comparingLong(p -> p.freq));
         return out;
     }
 
@@ -748,8 +785,9 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
             try {
                 List<Preset> bundled = GatewayClient.loadBundledPresets(this);
                 if (!bundled.isEmpty()) {
-                    presets.addAll(bundled);
-                    renderPresets(true);
+                    sourcePresets.clear();
+                    sourcePresets.addAll(bundled);
+                    reloadEffectivePresets(true);
                 }
             } catch (Exception ignored) {}
         }
@@ -761,11 +799,11 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
                 ui.post(() -> {
                     loading = false;
                     retryCount = 0;
-                    presets.clear();
-                    presets.addAll(loaded);
+                    sourcePresets.clear();
+                    sourcePresets.addAll(loaded);
+                    reloadEffectivePresets(true);
                     connectionText.setText("在线");
                     connectionText.setTextColor(GREEN);
-                    renderPresets(true);
                     pollState();
                     if (pendingPreset != null && !selectionInFlight) {
                         Preset retry = pendingPreset;
@@ -792,6 +830,12 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
                 });
             }
         });
+    }
+
+    private void reloadEffectivePresets(boolean focusFirst) {
+        presets.clear();
+        presets.addAll(ChannelStore.apply(this, sourcePresets));
+        renderPresets(focusFirst);
     }
 
     private void pollState() {
@@ -822,11 +866,11 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
 
     private void updateServerState(JSONObject state) {
         String id = state.optString("presetId", "");
-        if (!id.isEmpty() && !"manual".equals(id)) currentPresetId = id;
+        if (!currentPresetLocal && !id.isEmpty() && !"manual".equals(id)) currentPresetId = id;
         // The UHF submenu is user-selected. Do not let a poll from the old
         // server preset snap it back while the user is choosing another group.
         String name = state.optString("name", "");
-        if (!name.isEmpty()) currentLabel = name;
+        if (!currentPresetLocal && !name.isEmpty()) currentLabel = name;
         currentMode = state.optString("mode", currentMode);
         currentSquelchEnabled = "auto".equalsIgnoreCase(state.optString("squelchMode", "off"));
         if (sdrPlayer != null) sdrPlayer.setSquelchEnabled(currentSquelchEnabled);
@@ -856,10 +900,11 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
         selectionInFlight = true;
         pendingPreset = preset;
         currentPresetId = preset.id;
+        currentPresetLocal = preset.local;
         currentLabel = preset.name;
         currentMode = preset.mode;
         currentSquelchEnabled = "auto".equalsIgnoreCase(preset.squelchMode);
-        playbackStatus = "正在切换";
+        playbackStatus = scanning ? "扫描切换" : "正在切换";
         for (int i = 0; i < presetCards.size(); i++) {
             List<Preset> visible = visiblePresets();
             if (i < visible.size()) {
@@ -873,12 +918,17 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
         worker.execute(() -> {
             try {
                 if (requestGeneration != selectionGeneration) return;
-                GatewayClient.select(preset.id);
+                if (preset.local) {
+                    GatewayClient.tune(preset.freq, serverMode(preset),
+                            "auto".equalsIgnoreCase(preset.squelchMode));
+                } else {
+                    GatewayClient.select(preset.id);
+                }
                 ui.post(() -> {
                     if (requestGeneration != selectionGeneration) return;
                     selectionInFlight = false;
                     pendingPreset = null;
-                    playbackStatus = "正在启动音频";
+                    playbackStatus = scanning ? scanProgressText : "正在启动音频";
                     updateTopStatus();
                     startPlayback(preset);
                     resumeSpectrumAfterTuning();
@@ -903,14 +953,229 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
                 || text.contains("econn") || text.contains("unable to resolve host");
     }
 
+    private String serverMode(Preset preset) {
+        String mode = preset.mode == null ? "" : preset.mode.toUpperCase(Locale.US);
+        if ("NFM".equals(mode) || "WFM".equals(mode)) return "FM";
+        if ("DMR".equals(mode)) return "DMR";
+        return mode.isEmpty() ? "USB" : mode;
+    }
+
+    private List<Preset> scannablePresets() {
+        List<Preset> out = new ArrayList<>();
+        for (Preset preset : visiblePresets()) {
+            if ("auto".equalsIgnoreCase(preset.squelchMode)
+                    && !"dmr".equalsIgnoreCase(preset.mode)) {
+                out.add(preset);
+            }
+        }
+        return out;
+    }
+
+    private void toggleScan() {
+        if (scanning) {
+            stopScan(sdrPlayer != null && sdrPlayer.isPlaying() ? "播放中" : "扫描停止");
+            return;
+        }
+        List<Preset> scanList = scannablePresets();
+        if (scanList.isEmpty()) {
+            Toast.makeText(this, "当前页面没有可扫描的静噪频道", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        scanning = true;
+        scanMonitoring = false;
+        scanPlaybackStarted = sdrPlayer != null && sdrPlayer.isPlaying();
+        scanSignalLostAt = 0;
+        scanGeneration++;
+        scanPosition = -1;
+        for (int i = 0; i < scanList.size(); i++) {
+            if (scanList.get(i).id.equals(currentPresetId)) {
+                scanPosition = i;
+                break;
+            }
+        }
+        updateScanButton();
+        scanNext();
+    }
+
+    private void scanNext() {
+        if (!scanning || scanMonitoring) return;
+        List<Preset> scanList = scannablePresets();
+        if (scanList.isEmpty()) {
+            stopScan("扫描停止");
+            return;
+        }
+        scanPosition = (scanPosition + 1) % scanList.size();
+        final Preset preset = scanList.get(scanPosition);
+        final int token = scanGeneration;
+        scanProgressText = String.format(Locale.US, "扫描%d/%d", scanPosition + 1, scanList.size());
+        playbackStatus = scanProgressText;
+        applyScanPresetUi(preset);
+        scanWorker.execute(() -> {
+            JSONObject latest = null;
+            try {
+                if (token != scanGeneration) return;
+                tunePresetForScan(preset);
+                Thread.sleep(SCAN_PROBE_MS);
+                latest = GatewayClient.state();
+            } catch (Throwable error) {
+                latest = null;
+            }
+            final JSONObject state = latest;
+            ui.post(() -> {
+                if (token != scanGeneration || !scanning || scanMonitoring) return;
+                if (state == null) {
+                    playbackStatus = "扫描跳过";
+                    updateTopStatus();
+                    ui.postDelayed(this::scanNext, 120L);
+                    return;
+                }
+                updateServerState(state);
+                if (!scanPlaybackStarted) {
+                    startPlayback(preset);
+                    scanPlaybackStarted = true;
+                }
+                if (state.optBoolean("squelchOpen", false)) {
+                    beginScanHold();
+                } else {
+                    ui.postDelayed(this::scanNext, SCAN_STEP_GAP_MS);
+                }
+            });
+        });
+    }
+
+    private JSONObject tunePresetForScan(Preset preset) throws Exception {
+        if (preset.local) {
+            return GatewayClient.tune(preset.freq, serverMode(preset),
+                    "auto".equalsIgnoreCase(preset.squelchMode));
+        }
+        return GatewayClient.select(preset.id);
+    }
+
+    private void applyScanPresetUi(Preset preset) {
+        currentPresetId = preset.id;
+        currentPresetLocal = preset.local;
+        currentLabel = preset.name;
+        currentMode = preset.mode;
+        currentSquelchEnabled = "auto".equalsIgnoreCase(preset.squelchMode);
+        List<Preset> visible = visiblePresets();
+        for (int i = 0; i < presetCards.size() && i < visible.size(); i++) {
+            presetCards.get(i).setBackground(cardBackground(visible.get(i).id.equals(currentPresetId)));
+        }
+        if (scanPlaybackStarted && sdrPlayer != null) {
+            sdrPlayer.setSquelchEnabled(currentSquelchEnabled);
+            sdrPlayer.setRecordingContext(formatFrequency(preset.freq), preset.name,
+                    preset.mode == null ? "" : preset.mode.toUpperCase(Locale.US), false);
+            sdrPlayer.prepareForTuning();
+        }
+        updateRecordButton();
+        updateDmrUi();
+        updateTopStatus();
+        pauseSpectrumForTuning();
+    }
+
+    private void beginScanHold() {
+        scanMonitoring = true;
+        scanSignalLostAt = 0;
+        scanProgressText = "";
+        playbackStatus = "信号停留";
+        updateTopStatus();
+        ui.removeCallbacks(scanMonitorRunnable);
+        ui.postDelayed(scanMonitorRunnable, SCAN_MONITOR_INTERVAL_MS);
+    }
+
+    private void monitorScanSignal() {
+        if (!scanning || !scanMonitoring) return;
+        final int token = scanGeneration;
+        scanWorker.execute(() -> {
+            JSONObject latest = null;
+            try {
+                latest = GatewayClient.state();
+            } catch (Throwable ignored) {
+            }
+            final JSONObject state = latest;
+            ui.post(() -> {
+                if (token != scanGeneration || !scanning || !scanMonitoring) return;
+                if (state == null) {
+                    ui.postDelayed(scanMonitorRunnable, 500L);
+                    return;
+                }
+                updateServerState(state);
+                boolean open = state.optBoolean("squelchOpen", false);
+                long now = SystemClock.elapsedRealtime();
+                if (open) {
+                    scanSignalLostAt = 0;
+                    playbackStatus = "信号停留";
+                    updateTopStatus();
+                    ui.postDelayed(scanMonitorRunnable, SCAN_MONITOR_INTERVAL_MS);
+                } else if (scanSignalLostAt == 0) {
+                    scanSignalLostAt = now;
+                    playbackStatus = "等待3秒";
+                    updateTopStatus();
+                    ui.postDelayed(scanMonitorRunnable, SCAN_MONITOR_INTERVAL_MS);
+                } else if (now - scanSignalLostAt >= SCAN_LOST_WAIT_MS) {
+                    scanMonitoring = false;
+                    scanSignalLostAt = 0;
+                    playbackStatus = "继续扫描";
+                    updateTopStatus();
+                    scanNext();
+                } else {
+                    ui.postDelayed(scanMonitorRunnable, SCAN_MONITOR_INTERVAL_MS);
+                }
+            });
+        });
+    }
+
+    private void stopScan(String status) {
+        if (!scanning) return;
+        scanning = false;
+        scanMonitoring = false;
+        scanPlaybackStarted = false;
+        scanSignalLostAt = 0;
+        scanPosition = -1;
+        scanProgressText = "";
+        scanGeneration++;
+        ui.removeCallbacks(scanMonitorRunnable);
+        updateScanButton();
+        resumeSpectrumAfterTuning();
+        if (status != null) {
+            playbackStatus = status;
+            updateTopStatus();
+        }
+    }
+
+    private void updateScanButton() {
+        if (scanButton == null) return;
+        scanButton.setText(scanning ? "停止" : "扫描");
+        scanButton.setTextColor(scanning ? ACCENT : TEXT);
+        scanButton.setContentDescription(scanning ? "停止扫描" : "扫描当前页面");
+    }
+
+    private String modeDisplay(Preset preset) {
+        String mode = preset.mode == null ? "" : preset.mode.toUpperCase(Locale.US);
+        if ("NFM".equals(mode)) return "NFM";
+        if ("WFM".equals(mode)) return "FM";
+        return mode;
+    }
+
+    private String frequencyShort(long frequency) {
+        return String.format(Locale.US, "%.3f", frequency / 1000000.0);
+    }
+
+    private String editableFrequency(long frequency) {
+        String value = String.format(Locale.US, "%.6f", frequency / 1000000.0);
+        while (value.contains(".") && value.endsWith("0")) value = value.substring(0, value.length() - 1);
+        if (value.endsWith(".")) value = value.substring(0, value.length() - 1);
+        return value;
+    }
+
     private String cleanDescription(String value) {
         if (value == null) return "";
         return value.replaceAll("\\s*[（(][^）)]*[）)]", "").trim();
     }
 
     private void wireBottomNavigation() {
-        TextView[] buttons = {nrButton, recordButton,
-                tuneButton, toneButton, dmrButton, spectrumButton, exitButton};
+        TextView[] buttons = {nrButton, recordButton, tuneButton, channelButton,
+                scanButton, toneButton, dmrButton, spectrumButton, exitButton};
         View upTarget = findCard(currentPresetId);
         if (upTarget == null && !presetCards.isEmpty()) upTarget = presetCards.get(0);
         for (int i = 0; i < buttons.length; i++) {
@@ -930,11 +1195,11 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
     }
 
     private TextView functionButton(String label) {
-        // Seven keys share one narrow row. Fit each label to its own width
-        // instead of using a fixed size that clips Chinese glyph edges.
+        // All function keys share one narrow row. Fit each label to its own
+        // width instead of using a fixed size that clips Chinese glyph edges.
         boolean dmr = "DMR".equals(label);
         FitTextView view = new FitTextView(this,
-                ts(10, 10), dmr ? ts(13, 14) : ts(13, 14));
+                ts(8, 9), dmr ? ts(11, 13) : ts(11, 13));
         view.setText(label);
         view.setTextColor(TEXT);
         view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -1532,6 +1797,228 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
         });
     }
 
+    private void showChannelManagerDialog() {
+        stopScan(null);
+        final List<Preset> visible = new ArrayList<>(visiblePresets());
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle("频道管理")
+                .setNegativeButton("关闭", null)
+                .setPositiveButton("新增频道", (dialog, which) -> {
+                    stopScan(null);
+                    showChannelEditorDialog(null, true);
+                });
+        if (visible.isEmpty()) {
+            builder.setMessage("当前页面暂无频道，可以新增一个自定义频道。");
+        } else {
+            String[] labels = new String[visible.size()];
+            for (int i = 0; i < visible.size(); i++) {
+                Preset preset = visible.get(i);
+                labels[i] = frequencyShort(preset.freq) + " MHz  "
+                        + modeDisplay(preset) + "  " + displayChannelName(preset);
+            }
+            builder.setItems(labels, (dialog, which) -> {
+                stopScan(null);
+                showChannelEditorDialog(visible.get(which), false);
+            });
+        }
+        builder.show();
+    }
+
+    private void showChannelEditorDialog(Preset original, boolean isNew) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(12), dp(4), dp(12), dp(2));
+
+        TextView nameLabel = text("频道名称", 14, SUB, true);
+        box.addView(nameLabel, new LinearLayout.LayoutParams(-1, dp(22)));
+        EditText nameInput = new EditText(this);
+        nameInput.setId(View.generateViewId());
+        nameInput.setSingleLine(true);
+        nameInput.setTextSize(18);
+        nameInput.setHint("例如：哈尔滨中继");
+        if (original != null) nameInput.setText(displayChannelName(original));
+        box.addView(nameInput, new LinearLayout.LayoutParams(-1, dp(44)));
+
+        TextView freqLabel = text("频率（整数按 kHz，小数点按 MHz）", 14, SUB, true);
+        box.addView(freqLabel, new LinearLayout.LayoutParams(-1, dp(22)));
+        EditText freqInput = new EditText(this);
+        freqInput.setId(View.generateViewId());
+        freqInput.setSingleLine(true);
+        freqInput.setTextSize(20);
+        freqInput.setHint("例如：438500 或 438.500");
+        freqInput.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        if (original != null) freqInput.setText(editableFrequency(original.freq));
+        box.addView(freqInput, new LinearLayout.LayoutParams(-1, dp(44)));
+
+        TextView modeLabel = text("模式", 14, SUB, true);
+        box.addView(modeLabel, new LinearLayout.LayoutParams(-1, dp(22)));
+        final String[] modes = {"LSB", "USB", "CW", "AM", "FM", "NFM", "DMR"};
+        Spinner modeSpinner = new Spinner(this);
+        modeSpinner.setId(View.generateViewId());
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, modes);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        modeSpinner.setAdapter(adapter);
+        modeSpinner.setSelection(modeIndexFor(original));
+        box.addView(modeSpinner, new LinearLayout.LayoutParams(-1, dp(46)));
+
+        nameInput.setOnKeyListener((view, keyCode, event) -> {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) freqInput.requestFocus();
+                return true;
+            }
+            return false;
+        });
+        freqInput.setOnKeyListener((view, keyCode, event) -> {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) modeSpinner.requestFocus();
+                return true;
+            }
+            return false;
+        });
+
+        TextView errorText = text("", 13, Color.rgb(190, 48, 48), true);
+        errorText.setSingleLine(false);
+        box.addView(errorText, new LinearLayout.LayoutParams(-1, dp(32)));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(isNew ? "新增频道" : "编辑频道")
+                .setView(box)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("保存", null);
+        if (!isNew) builder.setNeutralButton("删除", null);
+        AlertDialog dialog = builder.create();
+        dialog.setOnShowListener(ignored -> {
+            WindowManager.LayoutParams lp = dialog.getWindow() == null ? null : dialog.getWindow().getAttributes();
+            if (lp != null) {
+                lp.width = Math.round(getResources().getDisplayMetrics().widthPixels * 0.94f);
+                lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+                dialog.getWindow().setAttributes(lp);
+            }
+            Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            Button negative = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            Button neutral = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+            nameInput.setNextFocusDownId(freqInput.getId());
+            freqInput.setNextFocusUpId(nameInput.getId());
+            freqInput.setNextFocusDownId(modeSpinner.getId());
+            modeSpinner.setNextFocusUpId(freqInput.getId());
+            modeSpinner.setNextFocusDownId(positive.getId());
+            positive.setNextFocusUpId(modeSpinner.getId());
+            negative.setNextFocusUpId(modeSpinner.getId());
+            if (neutral != null) neutral.setNextFocusUpId(modeSpinner.getId());
+            positive.setOnClickListener(v -> {
+                try {
+                    String name = nameInput.getText().toString().trim();
+                    long frequency = parseManualFrequency(freqInput.getText().toString());
+                    String mode = modes[modeSpinner.getSelectedItemPosition()];
+                    if ("DMR".equals(mode) && !isDmrFrequency(frequency)) {
+                        throw new Exception("DMR 仅适用于 VHF/UHF");
+                    }
+                    Preset saved = buildLocalPreset(original, isNew, name, frequency, mode);
+                    ChannelStore.save(this, saved);
+                    if (isNew) currentPresetId = saved.id;
+                    dialog.dismiss();
+                    reloadEffectivePresets(true);
+                    playbackStatus = "频道已保存";
+                    updateTopStatus();
+                    Toast.makeText(this, "频道已保存", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    errorText.setText(e.getMessage() == null ? "无法保存频道" : e.getMessage());
+                }
+            });
+            if (!isNew && neutral != null) {
+                neutral.setOnClickListener(v -> new AlertDialog.Builder(this)
+                        .setTitle("删除频道")
+                        .setMessage("确定删除“" + displayChannelName(original) + "”吗？")
+                        .setNegativeButton("取消", null)
+                        .setPositiveButton("删除", (confirm, which) -> {
+                            ChannelStore.delete(this, original);
+                            if (original.id.equals(currentPresetId)) {
+                                currentPresetId = "";
+                                currentPresetLocal = false;
+                            }
+                            dialog.dismiss();
+                            reloadEffectivePresets(true);
+                            Toast.makeText(this, "频道已删除", Toast.LENGTH_SHORT).show();
+                        }).show());
+            }
+            nameInput.requestFocus();
+        });
+        dialog.show();
+    }
+
+    private Preset buildLocalPreset(Preset original, boolean isNew, String requestedName,
+                                    long frequency, String selectedMode) {
+        String cat = original == null ? category : original.category;
+        String catName = original == null ? categoryNameFor(cat) : original.categoryName;
+        String sub = original == null
+                ? ("uhf".equals(cat) ? uhfSubcategory : "")
+                : original.subcategory;
+        String subName = subcategoryNameFor(sub);
+        String name = requestedName == null ? "" : requestedName.trim();
+        if (name.isEmpty()) name = frequencyShort(frequency);
+        String mode = selectedMode.toLowerCase(Locale.US);
+        if ("fm".equals(mode)) mode = frequency >= 87500000L && frequency <= 108000000L ? "wfm" : "nfm";
+        boolean autoSquelch = !"DMR".equals(selectedMode)
+                && !"shortwave".equals(cat) && !"broadcast".equals(cat);
+        int lowCut;
+        int highCut;
+        if ("lsb".equals(mode)) {
+            lowCut = -2750; highCut = -150;
+        } else if ("usb".equals(mode)) {
+            lowCut = 150; highCut = 2750;
+        } else if ("cw".equals(mode)) {
+            lowCut = 700; highCut = 900;
+        } else if ("wfm".equals(mode)) {
+            lowCut = -75000; highCut = 75000;
+        } else {
+            lowCut = -4000; highCut = 4000;
+        }
+        String id = isNew ? ChannelStore.newId() : original.id;
+        String profile = original == null ? "" : original.profile;
+        return new Preset(id, name, frequencyShort(frequency), cat, catName, sub, name,
+                profile, frequency, mode, lowCut, highCut,
+                autoSquelch ? "auto" : "off", autoSquelch ? -38 : -150, true);
+    }
+
+    private String displayChannelName(Preset preset) {
+        if (preset.description != null && !preset.description.trim().isEmpty()) {
+            return preset.description;
+        }
+        return preset.name == null ? frequencyShort(preset.freq) : preset.name;
+    }
+
+    private int modeIndexFor(Preset preset) {
+        String mode = preset == null || preset.mode == null ? "usb" : preset.mode.toLowerCase(Locale.US);
+        if ("lsb".equals(mode)) return 0;
+        if ("usb".equals(mode)) return 1;
+        if ("cw".equals(mode)) return 2;
+        if ("am".equals(mode)) return 3;
+        if ("wfm".equals(mode)) return 4;
+        if ("nfm".equals(mode)) return 5;
+        if ("dmr".equals(mode)) return 6;
+        return 1;
+    }
+
+    private String categoryNameFor(String id) {
+        for (int i = 0; i < categoryIds.length; i++) {
+            if (categoryIds[i].equals(id)) return categoryNames[i];
+        }
+        return id;
+    }
+
+    private String subcategoryNameFor(String id) {
+        for (int i = 0; i < uhfSubIds.length; i++) {
+            if (uhfSubIds[i].equals(id)) return uhfSubNames[i];
+        }
+        return "";
+    }
+
+    private boolean isDmrFrequency(long frequency) {
+        return (frequency >= 136000000L && frequency <= 174000000L)
+                || (frequency >= 420000000L && frequency <= 470000000L);
+    }
+
     private void showManualTuneDialog() {
         if (profile != null && profile.isTouchOptimized()) {
             showTouchManualTuneDialog();
@@ -1830,6 +2317,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
         final int requestGeneration = ++selectionGeneration;
         selectionInFlight = true;
         currentPresetId = "manual";
+        currentPresetLocal = true;
         currentLabel = String.format(Locale.US, "%.3f %s", frequency / 1000000.0, mode);
         playbackStatus = "正在调谐";
         updateTopStatus();
@@ -1906,6 +2394,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
                 int index = code - KeyEvent.KEYCODE_1;
                 List<Preset> visible = visiblePresets();
                 if (index < visible.size()) {
+                    stopScan(null);
                     selectPreset(visible.get(index));
                     return true;
                 }
@@ -1947,6 +2436,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
 
     private void confirmExit() {
         if (exitRequested) return;
+        stopScan(null);
         new AlertDialog.Builder(this)
                 .setTitle("退出 ARCH-SDR")
                 .setMessage("将停止收音、通知和后台播放。")
@@ -1966,7 +2456,18 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
         presetWorker.shutdownNow();
         stopSpectrumStream();
         spectrumWorker.shutdownNow();
+        // Clear the recovery record synchronously before tearing down the
+        // service. Otherwise a START_STICKY recreation can resurrect playback.
+        getSharedPreferences("arch_sdr_pnc", MODE_PRIVATE).edit()
+                .remove("playback_stream_url")
+                .remove("playback_stream_title")
+                .remove("playback_stream_subtitle")
+                .commit();
         if (sdrPlayer != null) sdrPlayer.shutdown();
+        try {
+            startService(new Intent(this, SdrPlaybackService.class)
+                    .setAction(SdrPlaybackService.ACTION_STOP));
+        } catch (Throwable ignored) {}
         try { stopService(new Intent(this, SdrPlaybackService.class)); } catch (Throwable ignored) {}
         NotificationManager notifications = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (notifications != null) notifications.cancelAll();
@@ -1975,7 +2476,7 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
         // removal before the process is terminated. Use a separate thread so
         // Activity.onDestroy() cannot cancel this final cleanup callback.
         new Thread(() -> {
-            try { Thread.sleep(700); } catch (InterruptedException ignored) {}
+            try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
             Process.killProcess(Process.myPid());
             System.exit(0);
         }, "ARCH-SDR-Shutdown").start();
@@ -1985,6 +2486,10 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
     public void onBackPressed() {
         if (spectrumFullscreen) {
             exitSpectrumFullscreen();
+            return;
+        }
+        if (scanning) {
+            stopScan(sdrPlayer != null && sdrPlayer.isPlaying() ? "播放中" : "扫描停止");
             return;
         }
         if (authScreen || "shortwave".equals(category)) {
@@ -2000,7 +2505,12 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
     @Override
     public void onPlaybackState(String message, boolean playing) {
         runOnUiThread(() -> {
-            if (recordingEnabled && playing) playbackStatus = "播放中·录音中";
+            if (scanning) {
+                if (!scanMonitoring) {
+                    playbackStatus = scanProgressText.isEmpty()
+                            ? (playing ? "扫描中" : "扫描连接") : scanProgressText;
+                }
+            } else if (recordingEnabled && playing) playbackStatus = "播放中·录音中";
             else playbackStatus = message == null ? "" : message;
             updateTopStatus();
         });
@@ -2042,6 +2552,9 @@ public final class MainActivity extends Activity implements SdrPlayer.Listener {
 
     @Override
     protected void onDestroy() {
+        stopScan(null);
+        ui.removeCallbacks(scanMonitorRunnable);
+        scanWorker.shutdownNow();
         if (sdrPlayer != null) { sdrPlayer.setListener(null); sdrPlayer.release(); }
         worker.shutdownNow();
         pollWorker.shutdownNow();

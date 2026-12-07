@@ -74,7 +74,6 @@ public final class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         profile = DeviceProfile.detect(this);
         DeviceProfile.applyOrientation(this, profile);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(Color.rgb(8, 24, 39));
         getWindow().setNavigationBarColor(Color.rgb(8, 24, 39));
         squelchOffsetDb = getSharedPreferences("arch_sdr_pnc", MODE_PRIVATE)

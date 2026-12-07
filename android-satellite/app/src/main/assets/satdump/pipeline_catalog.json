@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "ace_s_link",
+    "name": "ACE S-band downlink",
+    "category": "ACE",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "adityal1_tlm_link",
+    "name": "Aditya-L1 TLM Link",
+    "category": "Aditya",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "aim_dump",
+    "name": "AIM Dump",
+    "category": "AIM",
+    "frequency": 2282500000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "aws_pfm",
+    "name": "AWS PFM L-Band",
+    "category": "AWS",
+    "frequency": 1707000000,
+    "frequency_label": "Default",
+    "samplerate": 0
+  },
+  {
+    "id": "bluewalker3_narrow",
+    "name": "BlueWalker-3 S-Band Narrow",
+    "category": "BlueWalker3",
+    "frequency": 2245000000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "bluewalker3_wide",
+    "name": "BlueWalker-3 S-Band Wide",
+    "category": "BlueWalker3",
+    "frequency": 2245000000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "chandrayaan3_link_1k",
+    "name": "Chandrayaan-3 1k Link",
+    "category": "Chandrayaan",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "chandrayaan3_link_2k",
+    "name": "Chandrayaan-3 2k Link",
+    "category": "Chandrayaan",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "chandrayaan3_link_4k",
+    "name": "Chandrayaan-3 4k Link",
+    "category": "Chandrayaan",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "chandrayaan3_link_8k",
+    "name": "Chandrayaan-3 8k Link",
+    "category": "Chandrayaan",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "cloudsat_link",
+    "name": "CloudSat S-Band Link",
+    "category": "Cloudsat",
+    "frequency": 2217500000,
+    "frequency_label": "Backup",
+    "samplerate": 0
+  },
+  {
+    "id": "cluster_hr_link",
+    "name": "Cluster-IIFM S-Band Highrate Link",
+    "category": "Cluster",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "cluster_lr_link",
+    "name": "Cluster-IIFM S-Band Lowrate Link",
+    "category": "Cluster",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "coriolis_db",
+    "name": "Coriolis S-Band Tactical DB",
+    "category": "Coriolis",
+    "frequency": 2221500000,
+    "frequency_label": "Tactial DB",
+    "samplerate": 0
+  },
+  {
+    "id": "cosmos_2558_dump",
+    "name": "Cosmos 2558 S-Band Dump",
+    "category": "Cosmos",
+    "frequency": 2284000000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "dmsp_rtd",
+    "name": "DMSP RTD",
+    "category": "DMSP",
+    "frequency": 2252500000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "dscovr_hr",
+    "name": "DSCOVR High-Rate Link",
+    "category": "DSCOVR",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "dscovr_tlm",
+    "name": "DSCOVR TLM Link",
+    "category": "DSCOVR",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "arktika_ggak",
+    "name": "ARKTIKA-M GGAK",
+    "category": "Elektro_Arktika",
+    "frequency": 1703000000,
+    "frequency_label": "SEM TLM",
+    "samplerate": 3000000
+  },
+  {
+    "id": "elektro_ggak",
+    "name": "ELEKTRO-L GGAK",
+    "category": "Elektro_Arktika",
+    "frequency": 1693000000,
+    "frequency_label": "SEM TLM",
+    "samplerate": 3000000
+  },
+  {
+    "id": "elektro_hrit",
+    "name": "ELEKTRO-L HRIT",
+    "category": "Elektro_Arktika",
+    "frequency": 1691000000,
+    "frequency_label": "xRIT",
+    "samplerate": 6000000
+  },
+  {
+    "id": "elektro_lrit",
+    "name": "ELEKTRO-L LRIT",
+    "category": "Elektro_Arktika",
+    "frequency": 1691000000,
+    "frequency_label": "xRIT",
+    "samplerate": 1000000
+  },
+  {
+    "id": "aqua_db",
+    "name": "Aqua DB",
+    "category": "EOS",
+    "frequency": 8160000000,
+    "frequency_label": "DB",
+    "samplerate": 15000000
+  },
+  {
+    "id": "aura_db",
+    "name": "Aura DB",
+    "category": "EOS",
+    "frequency": 8160000000,
+    "frequency_label": "DB",
+    "samplerate": 15000000
+  },
+  {
+    "id": "fengyun_svissr",
+    "name": "FengYun-2 S-VISSR",
+    "category": "FengYun-2",
+    "frequency": 1687500000,
+    "frequency_label": "S-VISSR",
+    "samplerate": 6000000
+  },
+  {
+    "id": "fengyun3_ab_ahrpt",
+    "name": "FengYun-3 A/B AHRPT",
+    "category": "FengYun-3",
+    "frequency": 1704500000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "fengyun3_c_ahrpt",
+    "name": "FengYun-3 C AHRPT ",
+    "category": "FengYun-3",
+    "frequency": 1701400000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "fengyun3_tlm_old",
+    "name": "FengYun-3 TLM (Old) A/B/C/D",
+    "category": "FengYun-3",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "fengyun3_tlm",
+    "name": "FengYun-3 TLM E/F",
+    "category": "FengYun-3",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "fengyun4_a_hrit23",
+    "name": "FengYun-4A HRIT-II/III",
+    "category": "FengYun-4",
+    "frequency": 1679000000,
+    "frequency_label": "HRIT",
+    "samplerate": 0
+  },
+  {
+    "id": "fengyun4_a_lrit",
+    "name": "FengYun-4A LRIT",
+    "category": "FengYun-4",
+    "frequency": 1697000000,
+    "frequency_label": "LRIT",
+    "samplerate": 0
+  },
+  {
+    "id": "fengyun4_b_lrit",
+    "name": "FengYun-4B LRIT",
+    "category": "FengYun-4",
+    "frequency": 1697000000,
+    "frequency_label": "LRIT",
+    "samplerate": 0
+  },
+  {
+    "id": "formosat5_s_dump",
+    "name": "FORMOSAT-5 S-Band dump",
+    "category": "FORMOSAT",
+    "frequency": 2215000000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "formosat7_s_dump",
+    "name": "FORMOSAT-7/COSMIC-2 S-Band dump",
+    "category": "FORMOSAT",
+    "frequency": 2264000000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "geonetcast",
+    "name": "GeoNetCast",
+    "category": "GeoNetCast",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "colibri_s_uhf",
+    "name": "COLIBRI-S UHF",
+    "category": "Geoscan",
+    "frequency": 436835000,
+    "frequency_label": "Main UHF",
+    "samplerate": 0
+  },
+  {
+    "id": "horizon_uhf",
+    "name": "HORIZON UHF",
+    "category": "Geoscan",
+    "frequency": 435430000,
+    "frequency_label": "Main UHF",
+    "samplerate": 0
+  },
+  {
+    "id": "rtumirea1_uhf",
+    "name": "RTU-MIREA1 UHF",
+    "category": "Geoscan",
+    "frequency": 436200000,
+    "frequency_label": "Main UHF",
+    "samplerate": 0
+  },
+  {
+    "id": "stratosat_tk1_uhf",
+    "name": "StratoSat-TK1 UHF",
+    "category": "Geoscan",
+    "frequency": 435870000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "tusur_go_uhf",
+    "name": "TUSUR-GO UHF",
+    "category": "Geoscan",
+    "frequency": 437730000,
+    "frequency_label": "Main UHF",
+    "samplerate": 0
+  },
+  {
+    "id": "vizard_ion_uhf",
+    "name": "VIZARD-ION UHF",
+    "category": "Geoscan",
+    "frequency": 436870000,
+    "frequency_label": "Main UHF",
+    "samplerate": 0
+  },
+  {
+    "id": "gk2a_cdas",
+    "name": "GK-2A CDAS",
+    "category": "GK2A",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 6000000
+  },
+  {
+    "id": "gk2a_hrit",
+    "name": "GK-2A HRIT",
+    "category": "GK2A",
+    "frequency": 1695400000,
+    "frequency_label": "HRIT",
+    "samplerate": 6000000
+  },
+  {
+    "id": "gk2a_lrit",
+    "name": "GK-2A LRIT",
+    "category": "GK2A",
+    "frequency": 1692140000,
+    "frequency_label": "LRIT",
+    "samplerate": 1000000
+  },
+  {
+    "id": "gk2a_lrit_tcp",
+    "name": "GK-2A LRIT to xrit-rx",
+    "category": "GK2A",
+    "frequency": 1692140000,
+    "frequency_label": "LRIT",
+    "samplerate": 1000000
+  },
+  {
+    "id": "goes_gvar",
+    "name": "GOES GVAR",
+    "category": "GOES",
+    "frequency": 1685700000,
+    "frequency_label": "GVAR",
+    "samplerate": 6000000
+  },
+  {
+    "id": "goesn_cda",
+    "name": "GOES-N CDA",
+    "category": "GOES",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "goes_lrit",
+    "name": "GOES-N LRIT",
+    "category": "GOES",
+    "frequency": 1691000000,
+    "frequency_label": "LRIT",
+    "samplerate": 6000000
+  },
+  {
+    "id": "goes_mdl",
+    "name": "GOES-N MDL",
+    "category": "GOES",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 3000000
+  },
+  {
+    "id": "goesn_sd",
+    "name": "GOES-N Sensor Data",
+    "category": "GOES",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "goesn_sounder",
+    "name": "GOES-N Sounder SD",
+    "category": "GOES",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 1000000
+  },
+  {
+    "id": "goesr_cda",
+    "name": "GOES-R CDA (40k)",
+    "category": "GOES",
+    "frequency": 1693000000,
+    "frequency_label": "CDA",
+    "samplerate": 1000000
+  },
+  {
+    "id": "goesr_cda_4k",
+    "name": "GOES-R CDA (4k)",
+    "category": "GOES",
+    "frequency": 1693000000,
+    "frequency_label": "CDA",
+    "samplerate": 1000000
+  },
+  {
+    "id": "goes_grb",
+    "name": "GOES-R GRB",
+    "category": "GOES",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 6000000
+  },
+  {
+    "id": "goes_hrit",
+    "name": "GOES-R HRIT",
+    "category": "GOES",
+    "frequency": 1694100000,
+    "frequency_label": "HRIT",
+    "samplerate": 0
+  },
+  {
+    "id": "goes_hrit_tcp",
+    "name": "GOES-R HRIT to goestools",
+    "category": "GOES",
+    "frequency": 1694100000,
+    "frequency_label": "HRIT",
+    "samplerate": 6000000
+  },
+  {
+    "id": "hera_x_link",
+    "name": "HERA X-Band",
+    "category": "Hera",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "himawaricast",
+    "name": "HimawariCast",
+    "category": "Himawari",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "hinode_s_dump",
+    "name": "Hinode S-Band dump",
+    "category": "Hinode",
+    "frequency": 2256220000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "hinode_s_tlm",
+    "name": "Hinode S-Band TLM",
+    "category": "Hinode",
+    "frequency": 2256220000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "inmarsat_aero_6",
+    "name": "Inmarsat Aero 0.6k (WIP)",
+    "category": "Inmarsat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "inmarsat_aero_12",
+    "name": "Inmarsat Aero 1.2k (WIP)",
+    "category": "Inmarsat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "inmarsat_aero_105",
+    "name": "Inmarsat Aero 10.5k (WIP)",
+    "category": "Inmarsat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "inmarsat_aero_84",
+    "name": "Inmarsat Aero 8.4k",
+    "category": "Inmarsat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "inmarsat_std_c",
+    "name": "Inmarsat STD-C",
+    "category": "Inmarsat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "insat_3d_imager",
+    "name": "Insat-3D Imager",
+    "category": "Insat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "integral_s_link",
+    "name": "Integral S-band downlink",
+    "category": "Integral",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "iris_s_dump",
+    "name": "IRIS S-Band Dump",
+    "category": "Iris",
+    "frequency": 2220800000,
+    "frequency_label": "Main",
+    "samplerate": 6000000
+  },
+  {
+    "id": "jason3_link",
+    "name": "Jason-3 S-Band Link",
+    "category": "Jason-3",
+    "frequency": 2215920000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "jpss_tlm",
+    "name": "JPSS-2/3/4 Telemetry",
+    "category": "JPSS",
+    "frequency": 2247500000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "juice_x_link",
+    "name": "JUICE X-Band",
+    "category": "Juice",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "kplo_sband_link",
+    "name": "KPLO (Danuri) S-Band Link",
+    "category": "KPLO",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "lucky7_link",
+    "name": "Lucky-7 UHF Link",
+    "category": "Lucky7",
+    "frequency": 437525000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "mats_dump",
+    "name": "MATS Dump",
+    "category": "MATS",
+    "frequency": 2214000000,
+    "frequency_label": "Main",
+    "samplerate": 6000000
+  },
+  {
+    "id": "metop_ahrpt",
+    "name": "MetOp AHRPT",
+    "category": "MetOp",
+    "frequency": 1701300000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "msg_raw",
+    "name": "MSG Raw Data",
+    "category": "MSG",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "noaa_apt",
+    "name": "NOAA APT",
+    "category": "NOAA",
+    "frequency": 137912500,
+    "frequency_label": "NOAA-18",
+    "samplerate": 0
+  },
+  {
+    "id": "noaa_dsb",
+    "name": "NOAA DSB",
+    "category": "NOAA",
+    "frequency": 137350000,
+    "frequency_label": "NOAA-18/15",
+    "samplerate": 0
+  },
+  {
+    "id": "noaa_gac",
+    "name": "NOAA GAC",
+    "category": "NOAA",
+    "frequency": 1702500000,
+    "frequency_label": "NOAA-19",
+    "samplerate": 0
+  },
+  {
+    "id": "noaa_hrpt",
+    "name": "NOAA HRPT",
+    "category": "NOAA",
+    "frequency": 1707000000,
+    "frequency_label": "NOAA-18",
+    "samplerate": 0
+  },
+  {
+    "id": "oceansat3_argos",
+    "name": "Oceansat-3 L-Band",
+    "category": "Oceansat",
+    "frequency": 1703000000,
+    "frequency_label": "DB",
+    "samplerate": 3000000
+  },
+  {
+    "id": "orbcomm_stx",
+    "name": "Orbcomm STX",
+    "category": "Orbcomm",
+    "frequency": 2282500000,
+    "frequency_label": "STX-1",
+    "samplerate": 0
+  },
+  {
+    "id": "orbcomm_stx_auto",
+    "name": "Orbcomm STX Auto",
+    "category": "Orbcomm",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "orbcomm_stx_auto_plotter",
+    "name": "Orbcomm STX Auto Plotter",
+    "category": "Orbcomm",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "orion_link",
+    "name": "Orion S-Band",
+    "category": "Orion",
+    "frequency": 2214000000,
+    "frequency_label": "Main",
+    "samplerate": 6000000
+  },
+  {
+    "id": "orx_link",
+    "name": "OSIRIS-REx X-Band Link",
+    "category": "ORX",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "proba1_dump",
+    "name": "Proba-1 Dump",
+    "category": "Proba",
+    "frequency": 2235000000,
+    "frequency_label": "Dump",
+    "samplerate": 0
+  },
+  {
+    "id": "proba2_dump",
+    "name": "Proba-2 Dump",
+    "category": "Proba",
+    "frequency": 2235000000,
+    "frequency_label": "Dump",
+    "samplerate": 0
+  },
+  {
+    "id": "probav_s_dump",
+    "name": "Proba-V S-Band Dump",
+    "category": "Proba",
+    "frequency": 2235000000,
+    "frequency_label": "Dump",
+    "samplerate": 0
+  },
+  {
+    "id": "pvcc_s_dump",
+    "name": "Proba-V-CC S-Band Dump",
+    "category": "Proba",
+    "frequency": 2221000000,
+    "frequency_label": "Dump",
+    "samplerate": 0
+  },
+  {
+    "id": "psyche_hr",
+    "name": "Psyche High Rate",
+    "category": "Psyche",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "queqiao2_bpsk_science_s_link",
+    "name": "Queqiao-2 BPSK S-Band Science Link",
+    "category": "Queqiao",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "queqiao2_oqpsk_science_s_link",
+    "name": "Queqiao-2 QPSK S-Band Science Link",
+    "category": "Queqiao",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "queqiao2_s_link",
+    "name": "Queqiao-2 S-Band Link",
+    "category": "Queqiao",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "saocom_1ab_tlm_dump",
+    "name": "SAOCOM 1A/1B TLM Dump",
+    "category": "SAOCOM",
+    "frequency": 2255450000,
+    "frequency_label": "TL1A",
+    "samplerate": 0
+  },
+  {
+    "id": "sentinel6_tlm",
+    "name": "Sentinel 6 S-Band TLM",
+    "category": "Sentinel-6",
+    "frequency": 2256750000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "slim_tlm_link",
+    "name": "SLIM TLM Link",
+    "category": "SLIM",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "crew_dragon_tlm",
+    "name": "Crew Dragon S-Band TLM",
+    "category": "SpaceX",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "gfsk_test",
+    "name": "GFSK Test",
+    "category": "Test",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "ominous_orb",
+    "name": "Ominous Rebroadcast (ORB) WIP!!!",
+    "category": "Test",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "test_custom",
+    "name": "test_custom",
+    "category": "Test",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "tgo_link",
+    "name": "Mars TGO X-Band Link",
+    "category": "TGO",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "tianwen1_link",
+    "name": "Tianwen-1 Link",
+    "category": "Tianwen",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "tubin_x_dump",
+    "name": "TUBIN X-Band Dump",
+    "category": "TUBSAT",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "umka_1_dump",
+    "name": "UmKA-1 Dump",
+    "category": "UmKA",
+    "frequency": 2402000000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "spino_2400",
+    "name": "AMSAT-F Spino 2400bps",
+    "category": "UVSQ",
+    "frequency": 435200000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "inspiresat7_tlm",
+    "name": "INSPIRE-Sat7 TLM",
+    "category": "UVSQ",
+    "frequency": 437410000,
+    "frequency_label": "Primary",
+    "samplerate": 0
+  },
+  {
+    "id": "veronika_link",
+    "name": "VERONIKA UHF Link",
+    "category": "VERONIKA",
+    "frequency": 436680000,
+    "frequency_label": "Main",
+    "samplerate": 0
+  },
+  {
+    "id": "viasat3_tlm_12200",
+    "name": "ViaSat-3 12.2GHz TLM",
+    "category": "ViaSat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "viasat3_tlm",
+    "name": "ViaSat-3 TLM",
+    "category": "ViaSat",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "cheops_link",
+    "name": "CHEOPS S-Band Dump",
+    "category": "Work-In-Progress",
+    "frequency": 2208500000,
+    "frequency_label": "Main",
+    "samplerate": 3000000
+  },
+  {
+    "id": "chinese_spaceplane_sband",
+    "name": "Chinese Spaceplane S-Band link",
+    "category": "Work-In-Progress",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "cosmos_2518_sband",
+    "name": "Cosmos-2518 S-Band link",
+    "category": "Work-In-Progress",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "eumetcast_africa",
+    "name": "EUMETCAST Africa",
+    "category": "Work-In-Progress",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "gcom_s_band",
+    "name": "GCOM S-Band link",
+    "category": "Work-In-Progress",
+    "frequency": 2220000000,
+    "frequency_label": "GCOM-C",
+    "samplerate": 0
+  },
+  {
+    "id": "grace_fo_link",
+    "name": "Grace-FO Dump",
+    "category": "Work-In-Progress",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 20000000
+  },
+  {
+    "id": "neossat_dump",
+    "name": "NEOSSAT Dump",
+    "category": "Work-In-Progress",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 6000000
+  },
+  {
+    "id": "ops_sat_s_link",
+    "name": "OPS-SAT S-Band Link",
+    "category": "Work-In-Progress",
+    "frequency": 2229500000,
+    "frequency_label": "Main",
+    "samplerate": 6000000
+  },
+  {
+    "id": "paz_s_tlm",
+    "name": "PAZ S-band telemetry",
+    "category": "Work-In-Progress",
+    "frequency": 2285000000,
+    "frequency_label": "PAZ TLM",
+    "samplerate": 0
+  },
+  {
+    "id": "smap_s_link",
+    "name": "SMAP S-Band Link",
+    "category": "Work-In-Progress",
+    "frequency": 2274000000,
+    "frequency_label": "SMAP",
+    "samplerate": 0
+  },
+  {
+    "id": "smos_tlm",
+    "name": "SMOS TLM",
+    "category": "Work-In-Progress",
+    "frequency": 2216000000,
+    "frequency_label": "SMOS TLM",
+    "samplerate": 6000000
+  },
+  {
+    "id": "swot_tlm",
+    "name": "SWOT S-Band TLM",
+    "category": "Work-In-Progress",
+    "frequency": 2282400000,
+    "frequency_label": "SWOT",
+    "samplerate": 0
+  },
+  {
+    "id": "tiahne1_tlm",
+    "name": "Tiahne-1 TLM",
+    "category": "Work-In-Progress",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  },
+  {
+    "id": "wsf_m_db",
+    "name": "WSF-M S-Band DB",
+    "category": "WSF-M",
+    "frequency": 2252500000,
+    "frequency_label": "Tactial DB",
+    "samplerate": 0
+  },
+  {
+    "id": "xmm_newton_s_link",
+    "name": "XMM-Newton S-band downlink",
+    "category": "XMM-Newton",
+    "frequency": 0,
+    "frequency_label": "",
+    "samplerate": 0
+  }
+]

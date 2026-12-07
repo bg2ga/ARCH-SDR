@@ -17,6 +17,8 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadOnlyPaths=/opt/arch-sdr-gateway
+StateDirectory=arch-sdr-gateway
+StateDirectoryMode=0750
 LimitNOFILE=4096
 
 [Install]

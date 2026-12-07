@@ -1,0 +1,7 @@
+[Unit]
+Description=SDRplay API watchdog
+After=sdrplay.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/sdrplay-watchdog.sh

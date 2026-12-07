@@ -23,6 +23,8 @@ from tone_decoder import ToneDecoder
 
 ROOT = Path(__file__).resolve().parent
 PRESETS_FILE = Path(os.environ.get("ARCH_SDR_PRESETS", str(ROOT / "presets.json")))
+STATE_DIR = Path(os.environ.get("ARCH_SDR_STATE_DIR", "/var/lib/arch-sdr-gateway"))
+STATE_FILE = STATE_DIR / "current-preset.json"
 OWRX_WS = os.environ.get("ARCH_OWRX_WS", "ws://127.0.0.1:8075/ws/")
 LISTEN_HOST = os.environ.get("ARCH_SDR_BIND", "127.0.0.1")
 LISTEN_PORT = int(os.environ.get("ARCH_SDR_PORT", "8099"))
@@ -41,6 +43,28 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
 LOG = logging.getLogger("arch-sdr-gateway")
+
+def load_saved_preset():
+    try:
+        with STATE_FILE.open("r", encoding="utf-8") as handle:
+            value = json.load(handle)
+        return value if isinstance(value, dict) and value.get("id") else None
+    except Exception:
+        return None
+
+
+def save_saved_preset(preset):
+    try:
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = STATE_FILE.with_suffix(".tmp")
+        with tmp.open("w", encoding="utf-8") as handle:
+            json.dump(preset, handle, ensure_ascii=False, separators=(",", ":"))
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, STATE_FILE)
+    except Exception as exc:
+        LOG.warning("could not persist current preset: %s", exc)
+
 
 IMA_INDEX_TABLE = [-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8]
 IMA_STEP_TABLE = [
@@ -393,6 +417,7 @@ class PcmEncoder:
         self.real_frames = 0
         self.silence_frames = 0
         self.output_bytes = 0
+        self.last_real_at = 0.0
         self.report_started = time.monotonic()
 
     async def start(self):
@@ -481,6 +506,7 @@ class PcmEncoder:
             else:
                 last_real_frame = now
                 self.real_frames += 1
+                self.last_real_at = now
 
             delay = next_deadline - now
             if delay > 0:
@@ -595,7 +621,7 @@ class OwrxController:
         self.dsp_started = False
         self.current_profile = None
         self.current_center_frequency = None
-        self.current_preset = None
+        self.current_preset = load_saved_preset()
         self.config = {}
         self.profiles = []
         self.modes = []
@@ -881,6 +907,7 @@ class OwrxController:
             self.gate.reset()
             self.adpcm_encoder.flush()
             self.current_preset = dict(preset)
+            save_saved_preset(self.current_preset)
             LOG.info("selected %s: profile=%s freq=%s mode=%s sql=%s",
                      preset.get("name"), profile, frequency, params["mod"], params["squelch_level"])
             await asyncio.sleep(0.04)
@@ -1179,6 +1206,28 @@ async def health(request):
         "error": state.get("lastError"),
     }, status=200 if state.get("online") else 503)
 
+
+async def audio_health_api(request):
+    controller = request.app["controller"]
+    pcm = request.app["pcm_encoder"]
+    state = controller.state()
+    now = time.monotonic()
+    last_real_at = float(getattr(pcm, "last_real_at", 0.0) or 0.0)
+    last_age = None if last_real_at <= 0 else max(0.0, now - last_real_at)
+    return web.json_response({
+        "ok": True,
+        "online": bool(state.get("online")),
+        "presetId": state.get("presetId"),
+        "mode": state.get("mode"),
+        "squelchMode": state.get("squelchMode"),
+        "lastError": state.get("lastError", ""),
+        "realFrames": int(getattr(pcm, "real_frames", 0)),
+        "silenceFrames": int(getattr(pcm, "silence_frames", 0)),
+        "lastAudioAge": last_age,
+        "clients": len(getattr(pcm, "clients", ())),
+        "dspStarted": bool(getattr(controller, "dsp_started", False)),
+        "connected": bool(getattr(controller, "connected", False)),
+    })
 
 async def presets_api(request):
     try:
@@ -1496,6 +1545,7 @@ def create_app():
     app.router.add_get("/arch-sdr/health", health)
     app.router.add_get("/arch-sdr/api/presets", presets_api)
     app.router.add_get("/arch-sdr/api/state", state_api)
+    app.router.add_get("/arch-sdr/api/audio-health", audio_health_api)
     app.router.add_get("/arch-sdr/api/decoder", decoder_api)
     app.router.add_post("/arch-sdr/api/decoder", decoder_api)
     app.router.add_get("/arch-sdr/api/spectrum", spectrum_api)

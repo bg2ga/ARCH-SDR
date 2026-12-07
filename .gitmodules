@@ -1,0 +1,6 @@
+[submodule "android-satellite/third_party/nng"]
+	path = android-satellite/third_party/nng
+	url = https://github.com/nanomsg/nng.git
+[submodule "android-satellite/third_party/volk"]
+	path = android-satellite/third_party/volk
+	url = https://github.com/gnuradio/volk.git

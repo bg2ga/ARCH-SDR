@@ -1,0 +1,773 @@
+{
+  "version": 8,
+  "receiver_name": "ARCH-Web-SDR",
+  "receiver_location": "本地接收站",
+  "receiver_admin": "ARCH",
+  "receiver_asl": 0,
+  "receiver_country": "CN",
+  "max_clients": 5,
+  "max_clients_per_ip": 3,
+  "fft_fps": 20,
+  "fft_size": 16384,
+  "sdrs": {
+    "rsp1": {
+      "name": "SDRplay RSP",
+      "type": "sdrplay",
+      "device": "",
+      "antenna": "RX",
+      "rf_gain": 40,
+      "agc_setpoint": -30,
+      "rfgain_sel": 1,
+      "profiles": {
+        "40m": {
+          "name": "40米业余",
+          "center_freq": 7050000,
+          "samp_rate": 1000000,
+          "start_freq": 7050000,
+          "start_mod": "lsb",
+          "tuning_step": 500,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          }
+        },
+        "20m": {
+          "name": "20米业余",
+          "center_freq": 14270000,
+          "samp_rate": 1000000,
+          "start_freq": 14270000,
+          "start_mod": "usb",
+          "tuning_step": 500,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          }
+        },
+        "15m": {
+          "name": "15米业余",
+          "center_freq": 21350000,
+          "samp_rate": 1000000,
+          "start_freq": 21350000,
+          "start_mod": "usb",
+          "tuning_step": 500,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 30
+        },
+        "10m": {
+          "name": "10米业余 FM",
+          "center_freq": 29600000,
+          "samp_rate": 1000000,
+          "start_freq": 29600000,
+          "start_mod": "nfm",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 25
+        },
+        "6m": {
+          "name": "6米业余",
+          "center_freq": 51000000,
+          "samp_rate": 8000000,
+          "start_freq": 51000000,
+          "start_mod": "nfm",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "mw": {
+          "name": "中波广播",
+          "center_freq": 1100000,
+          "samp_rate": 2000000,
+          "start_freq": 1100000,
+          "start_mod": "am",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -72,
+            "max": -32
+          },
+          "rf_gain": 50
+        },
+        "bc49m": {
+          "name": "49米短波广播",
+          "center_freq": 6050000,
+          "samp_rate": 1000000,
+          "start_freq": 6050000,
+          "start_mod": "am",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -72,
+            "max": -32
+          },
+          "rf_gain": 45
+        },
+        "bc31m": {
+          "name": "31米短波广播",
+          "center_freq": 9650000,
+          "samp_rate": 1000000,
+          "start_freq": 9650000,
+          "start_mod": "am",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -72,
+            "max": -32
+          },
+          "rf_gain": 45
+        },
+        "bc25m": {
+          "name": "25米短波广播",
+          "center_freq": 11850000,
+          "samp_rate": 1000000,
+          "start_freq": 11850000,
+          "start_mod": "am",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -72,
+            "max": -32
+          }
+        },
+        "bc19m": {
+          "name": "19米短波广播",
+          "center_freq": 15400000,
+          "samp_rate": 1000000,
+          "start_freq": 15400000,
+          "start_mod": "am",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -72,
+            "max": -32
+          }
+        },
+        "bc16m": {
+          "name": "16米短波广播",
+          "center_freq": 17600000,
+          "samp_rate": 1000000,
+          "start_freq": 17600000,
+          "start_mod": "am",
+          "tuning_step": 5000,
+          "waterfall_levels": {
+            "min": -72,
+            "max": -32
+          }
+        },
+        "fm_bc": {
+          "name": "FM广播 88-108",
+          "center_freq": 98000000,
+          "samp_rate": 8000000,
+          "start_freq": 98000000,
+          "start_mod": "wfm",
+          "tuning_step": 100000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -30
+          },
+          "rf_gain": 50
+        },
+        "air": {
+          "name": "航空 118-137",
+          "center_freq": 120500000,
+          "samp_rate": 5000000,
+          "start_freq": 118700000,
+          "start_mod": "am",
+          "tuning_step": 25000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "2m": {
+          "name": "V段 2米业余",
+          "center_freq": 145100000,
+          "samp_rate": 8000000,
+          "start_freq": 145100000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "70cm": {
+          "name": "U段 70厘米业余",
+          "center_freq": 438500000,
+          "samp_rate": 8000000,
+          "start_freq": 438500000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          }
+        },
+        "pdt": {
+          "name": "PDT 360-366",
+          "center_freq": 363000000,
+          "samp_rate": 8000000,
+          "start_freq": 363000000,
+          "start_mod": "pdt",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          }
+        },
+        "adsb": {
+          "name": "1090 ADS-B",
+          "center_freq": 1090000000,
+          "samp_rate": 2400000,
+          "start_freq": 1090000000,
+          "start_mod": "adsb",
+          "tuning_step": 25000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "dsc2": {
+          "name": "DSC 2MHz",
+          "center_freq": 2187500,
+          "samp_rate": 1000000,
+          "start_freq": 2187500,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 40
+        },
+        "am80": {
+          "name": "80米 业余",
+          "center_freq": 3600000,
+          "samp_rate": 2000000,
+          "start_freq": 3573000,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 40
+        },
+        "hf4": {
+          "name": "HF 4MHz 海事",
+          "center_freq": 4209000,
+          "samp_rate": 2000000,
+          "start_freq": 4209500,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 40
+        },
+        "wfax79": {
+          "name": "HF 7.9 气象传真",
+          "center_freq": 7900000,
+          "samp_rate": 2000000,
+          "start_freq": 7880000,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 40
+        },
+        "hfdl89": {
+          "name": "HF 8.9 航空数据",
+          "center_freq": 8900000,
+          "samp_rate": 2000000,
+          "start_freq": 8900000,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 40
+        },
+        "am17": {
+          "name": "17米业余",
+          "center_freq": 18100000,
+          "samp_rate": 2000000,
+          "start_freq": 18100000,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 40
+        },
+        "am12": {
+          "name": "12米业余",
+          "center_freq": 24930000,
+          "samp_rate": 2000000,
+          "start_freq": 24915000,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 40
+        },
+        "ten_wide": {
+          "name": "10米业余宽",
+          "center_freq": 28400000,
+          "samp_rate": 4000000,
+          "start_freq": 28074000,
+          "start_mod": "usb",
+          "tuning_step": 100,
+          "waterfall_levels": {
+            "min": -76,
+            "max": -30
+          },
+          "rf_gain": 30
+        },
+        "fm_low": {
+          "name": "FM广播 88-108 低段",
+          "center_freq": 91500000,
+          "samp_rate": 8000000,
+          "start_freq": 87500000,
+          "start_mod": "wfm",
+          "tuning_step": 100000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 30
+        },
+        "fm_high": {
+          "name": "FM广播 88-108 高段",
+          "center_freq": 104500000,
+          "samp_rate": 7000000,
+          "start_freq": 106000000,
+          "start_mod": "wfm",
+          "tuning_step": 100000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 30
+        },
+        "air_high": {
+          "name": "航空 127-135",
+          "center_freq": 131000000,
+          "samp_rate": 8000000,
+          "start_freq": 131550000,
+          "start_mod": "am",
+          "tuning_step": 25000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "air_top": {
+          "name": "航空 132-140",
+          "center_freq": 136000000,
+          "samp_rate": 8000000,
+          "start_freq": 136850000,
+          "start_mod": "nfm",
+          "tuning_step": 25000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "marine": {
+          "name": "海事 VHF 156-163",
+          "center_freq": 159500000,
+          "samp_rate": 8000000,
+          "start_freq": 161975000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "dab_wide": {
+          "name": "DAB 数字广播",
+          "center_freq": 225648000,
+          "samp_rate": 4000000,
+          "start_freq": 225648000,
+          "start_mod": "dab",
+          "tuning_step": 1000000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "sonde403": {
+          "name": "探空仪 400-406",
+          "center_freq": 403000000,
+          "samp_rate": 2400000,
+          "start_freq": 403000000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "tetra392": {
+          "name": "TETRA 388-396",
+          "center_freq": 392500000,
+          "samp_rate": 8000000,
+          "start_freq": 392500000,
+          "start_mod": "tetra",
+          "tuning_step": 25000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf433": {
+          "name": "UHF 430-438",
+          "center_freq": 433920000,
+          "samp_rate": 8000000,
+          "start_freq": 433920000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf446": {
+          "name": "UHF 442-450",
+          "center_freq": 446100000,
+          "samp_rate": 8000000,
+          "start_freq": 446106250,
+          "start_mod": "nfm",
+          "tuning_step": 6250,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf466": {
+          "name": "UHF 462-470",
+          "center_freq": 466000000,
+          "samp_rate": 8000000,
+          "start_freq": 466075000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "p25_851": {
+          "name": "P25 847-855",
+          "center_freq": 851000000,
+          "samp_rate": 8000000,
+          "start_freq": 851012500,
+          "start_mod": "p25",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "ism868": {
+          "name": "ISM 866-871",
+          "center_freq": 868500000,
+          "samp_rate": 4000000,
+          "start_freq": 868100000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uat978": {
+          "name": "UAT 977-979",
+          "center_freq": 978000000,
+          "samp_rate": 2400000,
+          "start_freq": 978000000,
+          "start_mod": "uat",
+          "tuning_step": 100000,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "meteor137": {
+          "name": "气象卫星 136-139",
+          "center_freq": 137500000,
+          "samp_rate": 3000000,
+          "start_freq": 137900000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf418": {
+          "name": "UHF 418.6",
+          "center_freq": 418600000,
+          "samp_rate": 2000000,
+          "start_freq": 418600000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf429": {
+          "name": "UHF 429.1",
+          "center_freq": 429100000,
+          "samp_rate": 2000000,
+          "start_freq": 429100000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "rail457": {
+          "name": "铁路 UHF 457-462",
+          "center_freq": 459500000,
+          "samp_rate": 5000000,
+          "start_freq": 457725000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf422wide": {
+          "name": "UHF 421-424 数字",
+          "center_freq": 422500000,
+          "samp_rate": 6000000,
+          "start_freq": 422500000,
+          "start_mod": "dmr",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf436": {
+          "name": "UHF 432-440",
+          "center_freq": 436000000,
+          "samp_rate": 8000000,
+          "start_freq": 438500000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf_1m": {
+          "name": "UHF 1MHz",
+          "center_freq": 438500000,
+          "samp_rate": 1000000,
+          "start_freq": 438500000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf408": {
+          "name": "UHF 408",
+          "center_freq": 408550000,
+          "samp_rate": 2000000,
+          "start_freq": 408550000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf417wide": {
+          "name": "UHF 414-419",
+          "center_freq": 416800000,
+          "samp_rate": 5000000,
+          "start_freq": 418300000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf421wide": {
+          "name": "UHF 420-423",
+          "center_freq": 421500000,
+          "samp_rate": 3000000,
+          "start_freq": 422000000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf427": {
+          "name": "UHF 427",
+          "center_freq": 427000000,
+          "samp_rate": 2000000,
+          "start_freq": 427000000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf452": {
+          "name": "UHF 451-453",
+          "center_freq": 452000000,
+          "samp_rate": 3000000,
+          "start_freq": 452000000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf_dig3m": {
+          "name": "UHF 数字 421-424",
+          "center_freq": 422850000,
+          "samp_rate": 3000000,
+          "start_freq": 422500000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        },
+        "uhf_am5m": {
+          "name": "UHF 业余 436-441",
+          "center_freq": 438500000,
+          "samp_rate": 5000000,
+          "start_freq": 438500000,
+          "start_mod": "nfm",
+          "tuning_step": 12500,
+          "waterfall_levels": {
+            "min": -70,
+            "max": -35
+          },
+          "rf_gain": 20
+        }
+      }
+    }
+  },
+  "receiver_gps": {
+    "lat": 0.0,
+    "lon": 0.0
+  },
+  "photo_title": "",
+  "photo_desc": "",
+  "aprs_igate_enabled": false,
+  "aprs_igate_beacon": false,
+  "aprs_igate_legacy": false,
+  "pskreporter_enabled": false,
+  "wsprnet_enabled": false,
+  "sondehub_enabled": false,
+  "aisreporter_enabled": false,
+  "mqtt_enabled": false,
+  "report_clients": false,
+  "report_radio": false,
+  "mqtt_chat": false,
+  "mqtt_aircraft": false,
+  "mqtt_ais": false,
+  "mqtt_aprs": false,
+  "mqtt_wsjt": false,
+  "mqtt_sonde": false,
+  "mqtt_meshtastic": false,
+  "digital_voice_dmr_id_lookup": false,
+  "digital_voice_nxdn_id_lookup": false,
+  "ism_report_levels": false,
+  "rig_enabled": false,
+  "rig_tx_enabled": false,
+  "gps_updates": false,
+  "session_timeout": 0,
+  "usage_policy_url": "policy",
+  "bot_ban_enabled": false,
+  "allow_chat": true,
+  "allow_audio_recording": true,
+  "allow_center_freq_changes": true,
+  "magic_key": "",
+  "receiver_keys": [],
+  "fft_voverlap_factor": 0.5,
+  "waterfall_auto_level_default_mode": false,
+  "waterfall_auto_min_range": 50,
+  "key_locked": false,
+  "wifi_enable_ap": false,
+  "wifi_name_ap": "openwebrx",
+  "wifi_pass_ap": "",
+  "wifi_enable_1": true,
+  "wifi_name_1": "MLCIA_5G",
+  "wifi_pass_1": "",
+  "wifi_enable_2": true,
+  "wifi_name_2": "MLCIA",
+  "wifi_pass_2": "",
+  "wifi_enable_3": false,
+  "wifi_name_3": "",
+  "wifi_pass_3": "",
+  "wifi_enable_4": false,
+  "wifi_name_4": "",
+  "wifi_pass_4": "",
+  "map_type": "leaflet",
+  "map_ignore_indirect_reports": true,
+  "map_prefer_recent_reports": true,
+  "map_max_calls": 20,
+  "map_position_retention_time": 1800,
+  "waterfall_scheme": "TeejeezWaterfall",
+  "waterfall_levels": {
+    "min": -76,
+    "max": -30
+  }
+}

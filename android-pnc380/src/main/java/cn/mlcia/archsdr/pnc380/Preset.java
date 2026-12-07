@@ -15,10 +15,18 @@ public final class Preset {
     public final int highCut;
     public final String squelchMode;
     public final int squelchDb;
+    public final boolean local;
 
     public Preset(String id, String name, String shortName, String category, String categoryName,
                   String subcategory, String description, String profile, long freq, String mode,
                   int lowCut, int highCut, String squelchMode, int squelchDb) {
+        this(id, name, shortName, category, categoryName, subcategory, description,
+                profile, freq, mode, lowCut, highCut, squelchMode, squelchDb, false);
+    }
+
+    public Preset(String id, String name, String shortName, String category, String categoryName,
+                  String subcategory, String description, String profile, long freq, String mode,
+                  int lowCut, int highCut, String squelchMode, int squelchDb, boolean local) {
         this.id = id;
         this.name = name;
         this.shortName = shortName;
@@ -33,5 +41,6 @@ public final class Preset {
         this.highCut = highCut;
         this.squelchMode = squelchMode;
         this.squelchDb = squelchDb;
+        this.local = local;
     }
 }

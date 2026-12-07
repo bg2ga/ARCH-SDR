@@ -1,6 +1,6 @@
 {
-  "version": 30,
-  "updatedAt": "2026-11-19T21:54:27+08:00",
+  "version": 32,
+  "updatedAt": "2026-12-07T08:30:00+08:00",
   "categories": [
     {
       "id": "shortwave",
@@ -2533,6 +2533,24 @@
       "squelchMode": "auto",
       "squelchDb": -38,
       "centerFreq": 466000000
+    },
+    {
+      "id": "d421025",
+      "name": "421.025",
+      "shortName": "421.025",
+      "category": "uhf",
+      "categoryName": "UHF",
+      "subcategory": "digital",
+      "subcategoryName": "数字频率",
+      "description": "",
+      "profile": "rsp1|uhf421wide",
+      "freq": 421025000,
+      "mode": "dmr",
+      "lowCut": -4000,
+      "highCut": 4000,
+      "squelchMode": "off",
+      "squelchDb": -150,
+      "centerFreq": 421500000
     }
   ]
 }

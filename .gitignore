@@ -12,3 +12,7 @@
 **/*.pyc
 **/*.log
 **/*.pid
+**/remote-build/
+**/tmp-apk-*/
+**/native-bridge/build*/
+**/build*/
