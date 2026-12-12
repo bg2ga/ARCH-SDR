@@ -92,6 +92,7 @@ f6348416eb15ba8ea1632883adc76596508f770d6d0b8eed664dff03d2044e26  android-pnc380
 d3f8a66b888cc8f98ce3efdc0e460f674852cc00159127a99fcc6e3a5af115fb  android-pnc380\arch-sdr-pnc380-0.8.2\ARCH-SDR-source-0.8.2.tar.gz
 6ac14613b387bbbca2facad299e7eac0014b3c24e7bc19218e71d5ac3c5e7198  android-pnc380\arch-sdr-pnc380-0.8.3\ARCH-SDR-0.8.3.apk
 ab75f43e6cd0544a763a719a87baeedead493819e15342f881d5830e3abd1d2c  android-pnc380\arch-sdr-pnc380-0.8.3\ARCH-SDR-source-0.8.3.tar.gz
+df345af48ea38f109cb816dec4b0805bfa0d599ad6e31287459ad35d1433ee68  android-satellite\3.1.9\ARCH-SATSDR-3.1.9.apk
 d1c5c1ee4438c86f4eb8ffffc8e5692e9c9bc328211b16e2da5bd0bcffc335b0  android-satellite\arch-sdr-satellite-1.2.2-cn.7\ARCH-SDR-Satellite-1.2.2-cn.7-source.tar.gz
 cdbc1cae78e5532f40f3cfad78ea7c43a866cf3f3b5d87470ced55f8f53ffbd5  android-satellite\arch-sdr-satellite-1.2.2-cn.7\ARCH-SDR-Satellite-1.2.2-cn.7.apk
 f000b8bfc3ebe23730936fd2cafdcce0663cfa42ee47198faf2d505732ef5c73  android-touch-1.2.0\arch-sdr-1.2.0\ARCH-SDR-1.2.0.apk

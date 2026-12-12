@@ -213,6 +213,13 @@ public final class MainActivity extends Activity implements SensorEventListener,
     }
 
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        scanForAirspy();
+    }
+
     @Override protected void onResume() {
         super.onResume();
         sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
